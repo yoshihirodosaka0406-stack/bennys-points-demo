@@ -58,8 +58,8 @@ function hide() {
   main.replaceChildren();
 }
 function closeTablet() {
-  if (demo) return;
   hide();
+  if (demo) return demo.close();
   post('close', {}).catch(() => {});
 }
 
@@ -144,6 +144,13 @@ const pager = () => `<div class="pager">
   ${cursors.length ? btn('prev','前へ') : ''}${page.next ? btn('next','次へ') : ''}
 </div>`;
 const stateLabel = (value, style='') => `<span class="status ${style}">${esc(value)}</span>`;
+// サーバーから受け取った日本時間を表示用に整形する。日時の比較・送信には元の値を使う。
+function displayDateTime(value) {
+  const parts = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})(?::\d{2})?$/.exec(value);
+  if (!parts) return '—';
+  const [, year, month, day, clock] = parts;
+  return `<time datetime="${year}-${month}-${day}T${clock}+09:00"><span>${year} ${month}/${day}</span> ${clock}</time>`;
+}
 const table = (cls, headers, content, noRows) => content ?
   `<div class="list"><table class="${cls}"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${content}</tbody></table></div>` : empty(noRows);
 function imageUrl(raw) {
@@ -191,7 +198,7 @@ function requestsScreen(staff) {
   const cars = new Map(home.cars.map(c=>[c.id,c]));
   const contents = data.map(r => {
     const ready = r.status === 'ready';
-    const detail = `<small>${esc(r.created?.slice(0,16))}</small>${staff? '<small>'+esc(r.citizenName || '氏名未登録')+'</small>':''}`;
+    const detail = `<small>${displayDateTime(r.created)}</small>${staff? '<small>'+esc(r.citizenName || '氏名未登録')+'</small>':''}`;
     let button = '—';
     if (staff && !ready) button = btn('stock','補充',r.id,'primary',!home.delivery);
     if (!staff && ready) button = btn('claim','受取',r.id,'primary',home.balance<r.cost || !home.delivery);
@@ -206,7 +213,7 @@ function eventsScreen(edit) {
   const events=home.events.filter(e=>edit || !home.now || e.starts>=home.now);
   return heading(edit?btn('edit-event','イベントを追加','','primary'):'') +
     (events.map(e=>`<article class="event">
-      <div class="bar"><time>${esc(e.starts)}</time>${edit ? btn('edit-event','編集',e.id) : ''}</div>
+      <div class="bar">${displayDateTime(e.starts)}${edit ? btn('edit-event','編集',e.id) : ''}</div>
       <h3>${esc(e.title)}</h3><p>${esc(e.body)}</p>
     </article>`).join('') || empty('開催予定はありません'));
 }
@@ -215,7 +222,7 @@ function historyScreen(all) {
     const title = ({stock:'在庫補充',request:'交換申請',claim:'車両交換',
       saveCar:r.reason?.startsWith('車両追加')?'車両追加':'車両更新',deleteCar:'車両削除'})[r.kind] || r.reason;
     const delta = r.delta===0 ? '—' : `${r.delta>0?'+':''}${money(r.delta)} pt`;
-    return `<tr><td><time>${esc(r.at.slice(0,16))}</time></td>
+    return `<tr><td>${displayDateTime(r.at)}</td>
       ${all ? '<td>'+esc(r.citizenName || '—')+'</td>' : ''}
       <td class="reason">${esc(title)}${r.carName?'<small>'+esc(r.carName)+'</small>':''}</td>
       <td class="right num ${r.delta>0?'positive':r.delta<0?'negative':'sub'}">${delta}</td></tr>`;
@@ -230,7 +237,7 @@ const amountField = (label, value) => field(label,'amount',8,value,'type="number
 function adjustScreen() {
   return heading() +
     `<form id="adjust" autocomplete="off" class="form">
-      ${field('市民ID','citizenid',50,demo?'DEMO001':'')}
+      ${field('市民ID','citizenid',50,demo?.citizenId)}
       <div class="inline"><label>操作<select name="sign"><option value="1">付与</option><option value="-1">消費</option></select></label>
         ${amountField('ポイント数（pt）')}</div>
       ${area('理由','reason',200)}
@@ -241,7 +248,7 @@ function render() {
   $('#balance').textContent = money(home.balance);
   $('#balance').classList.toggle('long',home.balance >= 1000000);
   $('#mode').hidden = !home.staff;
-  $('#mode').textContent = activeStaff() ? '市民画面' : 'スタッフ管理';
+  $('#mode').textContent = activeStaff() ? '市民画面に戻る' : 'スタッフ管理';
   const labels = {cars:'車両交換',requests:'申請・受取',history:'履歴',events:'イベント',queue:'申請',adjust:'ポイント',catalog:'車両',schedule:'イベント',logs:'履歴'};
   $('nav').innerHTML = Object.entries(menus[section]).map(([id,label]) => {
     const count = id === 'requests' && home.requests.length;
@@ -291,7 +298,7 @@ function editor(type,id) {
         <div><label>画像URL<input name="image" type="url" maxlength="2048" placeholder="https://" value="${esc(obj.image)}"></label>
         <button type="button" class="image-delete" data-act="clear-image" ${obj.image?'':'disabled'}>画像を削除</button></div></div>`
     : field('イベント名','title',100,obj.title)
-      +field('開催日時（日本時間）','starts',16,obj.starts?.replace(' ','T'),'type="datetime-local" step="60"')
+      +field('開催日時（日本時間）','starts',16,obj.starts?.replace(' ','T'),'type="datetime-local" step="60" min="1000-01-01T00:00" max="9999-12-31T23:59"')
       +area('内容','body',1200,obj.body);
   modal((car?'車両':'イベント')+(id?'編集':'追加'),body,'保存',values=>{
     const args={id:obj.id,...values};
@@ -365,9 +372,6 @@ document.addEventListener('click', event => {
       dialog.showModal();
       break;
     }
-    case 'reset':
-      modal('デモを初期状態に戻す', '', 'リセット',()=>demo.reset());
-      break;
     case 'mode': switchMode(); break;
     case 'tab': navigate(id); break;
     case 'next': navigate(tab, [...cursors,page.next]); break;
@@ -405,11 +409,4 @@ window.addEventListener('message', ({data}) => {
 });
 
 
-if (demo) {
-  document.body.classList.add('demo');
-  $('[data-act="close"]').hidden=true;
-  $('[data-act="reload"]').after(Object.assign(document.createElement('button'),{id:'reset',textContent:'リセット'}));
-  $('#reset').dataset.act='reset';
-  $('header strong').insertAdjacentHTML('afterend','<span class="demo-mark">DEMO</span>');
-  demo.open();
-}
+if (demo) demo.open();

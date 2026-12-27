@@ -1,7 +1,7 @@
 // Public browser preview. Only this tab's data, without server communication.
 (() => {
   'use strict';
-  const citizen = { citizenid: 'DEMO001', citizenName: '青山 凪' };
+  const citizen = { citizenid: 'AN10482', citizenName: '青山 凪' };
   const clerk = { staffId: 'STAFF01', staffName: '高瀬 玲' };
   const day = 86400000;
   const dateJST = (ms = Date.now()) => new Date(ms + 9 * 3600000).toISOString().slice(0, 19).replace('T', ' ');
@@ -103,7 +103,7 @@
     const body = text(payload.body, 1200);
     const starts = text(payload.starts, 16);
     const dt = Date.parse(starts.replace(' ', 'T') + ':00+09:00');
-    check(Number.isFinite(dt) && dateJST(dt).slice(0, 16) === starts, '開催日時を確認してください。');
+    check(starts >= '1000-01-01 00:00' && Number.isFinite(dt) && dateJST(dt).slice(0, 16) === starts, '開催日時を確認してください。');
     if (old) Object.assign(old, { title, starts, body });
     else events.push({ id: ++ids.event, title, starts, body });
     log(action, (old ? 'イベント更新 ' : 'イベント登録 ') + title, clerk);
@@ -141,7 +141,7 @@
         return page(requests);
       case 'claim': claim(id); break;
       case 'adjust':
-        check(text(payload.citizenid, 50).toUpperCase() === citizen.citizenid, 'デモの市民IDは ' + citizen.citizenid + ' です。');
+        check(text(payload.citizenid, 50).toUpperCase() === citizen.citizenid, '指定された市民が見つかりません。');
         check(typeof payload.delta === 'number', 'ポイント数を確認してください。');
         amount(Math.abs(payload.delta));
         changeBalance(payload.delta, text(payload.reason, 200));
@@ -190,7 +190,54 @@
   function persist() {
     try { sessionStorage.setItem(storeKey, JSON.stringify({cars,requests,ledger,events,ids,balance})); } catch {}
   }
+  // ブラウザーでの試用に限り、画面切替と初期化を端末の外に配置する。
+  const tablet = document.getElementById('tablet');
+  const controls = document.createElement('div');
+  controls.id = 'preview-controls';
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', '画面操作');
+  controls.innerHTML = `
+    <button id="reset" type="button">リセット</button>
+    <div id="reset-confirm" hidden>
+      <span>初期状態に戻しますか？</span>
+      <button type="button" id="reset-cancel">キャンセル</button>
+      <button type="button" id="reset-ok" class="danger">リセット</button>
+    </div>`;
+  controls.prepend(document.getElementById('mode'));
+  const reopen = document.createElement('button');
+  reopen.textContent = 'タブレットを開く';
+  reopen.hidden = true;
+  tablet.before(controls, reopen);
+  const resetButton = document.getElementById('reset');
+  const confirmation = document.getElementById('reset-confirm');
+  const cancel = document.getElementById('reset-cancel');
+  function toggleConfirm(show) {
+    controls.classList.toggle('confirming', show);
+    confirmation.hidden = !show;
+    (show ? cancel : resetButton).focus();
+  }
+  resetButton.addEventListener('click', () => toggleConfirm(true));
+  cancel.addEventListener('click', () => toggleConfirm(false));
+  document.getElementById('reset-ok').addEventListener('click', () => {
+    toggleConfirm(false);
+    seed();
+    persist();
+    open();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !confirmation.hidden) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toggleConfirm(false);
+    }
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!confirmation.hidden && !controls.contains(e.target)) toggleConfirm(false);
+  });
+  reopen.addEventListener('click', open);
   function open() {
+    reopen.hidden = true;
+    tablet.hidden = controls.hidden = false;
     window.postMessage({ type: 'open', data: home() }, '*');
   }
   try {
@@ -200,11 +247,16 @@
     else seed();
   } catch { seed(); }
   window.bennyDemo = {
+    citizenId: citizen.citizenid,
     async rpc(payload) {
       try { const result = process(payload); persist(); return { ok:true, data:JSON.parse(JSON.stringify(result)) }; }
       catch (err) { return { ok: false, error: err.message }; }
     },
-    reset() { seed(); persist(); open(); },
+    close() {
+      tablet.hidden = controls.hidden = true;
+      reopen.hidden = document.body.hidden = false;
+      reopen.focus();
+    },
     open
   };
 })();
