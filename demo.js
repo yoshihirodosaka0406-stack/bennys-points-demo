@@ -45,10 +45,10 @@
 
   function stock(id, plate, at) {
     const row = requests.find(r => r.id === id);
-    check(row?.status === 'requested', '仕入れ待ちの申請が見つかりません。');
+    check(row?.status === 'requested', '対象の申請が見つかりません。');
     check(!requests.some(r => r.plate === plate), 'この車両は別の申請に取り置き済みです。');
     Object.assign(row, clerk, { plate, status: 'ready' });
-    log('stock', '在庫補充・申請者への譲渡承認', { ...citizen, ...clerk, requestId: id, carName: row.name, plate }, at);
+    log('stock', '入庫・譲渡承認', { ...citizen, ...clerk, requestId: id, carName: row.name, plate }, at);
   }
 
   function claim(id, at) {
@@ -58,6 +58,16 @@
     balance -= row.cost;
     requests = requests.filter(r => r.id !== id);
     log('claim', '車両交換', { ...citizen, ...clerk, requestId: id, carName: row.name, plate: row.plate, delta: -row.cost }, at);
+  }
+
+  function imageField(value, previous) {
+    const image = String(value ?? previous ?? '').trim();
+    if (!image) return '';
+    check(/^https:\/\//i.test(image) && Array.from(image).length <= 2048 && !/\s/.test(image), '画像にはHTTPSのURLを入力してください。');
+    let url;
+    try { url = new URL(image); } catch { throw new Error('画像URLの形式を確認してください。'); }
+    check(!url.username && !url.password, '画像URLの形式を確認してください。');
+    return image;
   }
 
   function editCar(payload) {
@@ -78,11 +88,7 @@
     check(!cars.some(c => c.model === model && c.id !== id), 'この車種はすでに登録されています。');
     const name = text(payload.name, 60);
     const cost = amount(payload.cost);
-    const image = String(payload.image ?? previous?.image ?? '').trim();
-    if (image && image !== previous?.image) {
-      check(/^https:\/\//i.test(image) && image.length <= 2048 && !/\s/.test(image), '画像にはHTTPSのURLを入力してください。');
-      try { new URL(image); } catch { throw new Error('画像URLの形式を確認してください。'); }
-    }
+    const image = imageField(payload.image, previous?.image);
     const data = { name, model, cost, image };
     if (previous) Object.assign(previous, data);
     else cars.push({ id: ++ids.car, ...data });
@@ -104,8 +110,9 @@
     const starts = text(payload.starts, 16);
     const dt = Date.parse(starts.replace(' ', 'T') + ':00+09:00');
     check(starts >= '1000-01-01 00:00' && Number.isFinite(dt) && dateJST(dt).slice(0, 16) === starts, '開催日時を確認してください。');
-    if (old) Object.assign(old, { title, starts, body });
-    else events.push({ id: ++ids.event, title, starts, body });
+    const image = imageField(payload.image, old?.image);
+    if (old) Object.assign(old, { title, starts, body, image });
+    else events.push({ id: ++ids.event, title, starts, body, image });
     log(action, (old ? 'イベント更新 ' : 'イベント登録 ') + title, clerk);
   }
 
@@ -155,38 +162,38 @@
 
   function seed() {
     cars = [
-      { id: 1, model: 'kanjosj', name: 'Kanjo SJ', cost: 1300, image: 'https://sigukoma.github.io/benny-catalog/images/Kanjo%20SJ.png' },
-      { id: 2, model: 'issi7', name: 'Issi Sport', cost: 2400, image: 'https://sigukoma.github.io/benny-catalog/images/Issi%20Sport.png' },
-      { id: 3, model: 'brioso2', name: 'Brioso 300', cost: 510, image: 'https://sigukoma.github.io/benny-catalog/images/Brioso%20300.png' },
-      { id: 4, model: 'granger2', name: 'Granger 3600LX', cost: 2700, image: 'https://sigukoma.github.io/benny-catalog/images/Granger%203600LX.png' },
-      { id: 5, model: 'blista', name: 'Blista Hatchback', cost: 1100, image: 'https://sigukoma.github.io/benny-catalog/images/Blista%20Hatchback.png' },
-      { id: 6, model: 'comet6', name: 'Comet S2', cost: 5500, image: 'https://sigukoma.github.io/benny-catalog/images/Comet%20S2.png' }
+      { id: 1, model: 'kanjosj', name: 'Kanjo SJ', cost: 200, image: 'https://sigukoma.github.io/benny-catalog/images/Kanjo%20SJ.png' },
+      { id: 2, model: 'issi7', name: 'Issi Sport', cost: 300, image: 'https://sigukoma.github.io/benny-catalog/images/Issi%20Sport.png' },
+      { id: 3, model: 'brioso2', name: 'Brioso 300', cost: 150, image: 'https://sigukoma.github.io/benny-catalog/images/Brioso%20300.png' },
+      { id: 4, model: 'granger2', name: 'Granger 3600LX', cost: 450, image: 'https://sigukoma.github.io/benny-catalog/images/Granger%203600LX.png' },
+      { id: 5, model: 'blista', name: 'Blista Hatchback', cost: 100, image: 'https://sigukoma.github.io/benny-catalog/images/Blista%20Hatchback.png' },
+      { id: 6, model: 'comet6', name: 'Comet S2', cost: 540, image: 'https://sigukoma.github.io/benny-catalog/images/Comet%20S2.png' }
     ];
     events = [
-      { id: 1, title: 'ドレスアップコンテスト', starts: onDay(3, '21:00'),
-        body: 'べニーズ前の駐車場に愛車を並べて、こだわりの一台を披露しましょう。\n集合は20時45分。参加者全員と入賞者にイベントポイントを進呈します。' },
+      { id: 1, title: 'ドレスアップコンテスト', starts: onDay(3, '21:00'), image: cars[5].image,
+        body: 'ベニーズ前駐車場に20時45分集合。\n参加車両は1人1台。入賞者にはイベントポイントを進呈します。' },
       { id: 2, title: '街なかかくれんぼ', starts: onDay(6, '20:30'),
         body: '市役所前に集合。街に隠れたスタッフを制限時間内に探してください。徒歩で参加できます。' },
-      { id: 3, title: 'ナイトドライブ交流会', starts: onDay(12, '22:00'),
+      { id: 3, title: 'ナイトドライブ交流会', starts: onDay(12, '22:00'), image: cars[3].image,
         body: 'べニーズを出発して海沿いを走ります。車種は自由です。終了後に展望台で集合写真を撮ります。' }
     ];
     ids = { event: events.length, car: cars.length, request: 0, log: 0 };
     requests = [];
     ledger = [];
     balance = 0;
-    changeBalance(2200, 'ドレスアップコンテスト 優勝', onDay(-26, '22:08:12'));
-    changeBalance(800, '街なかかくれんぼ 参加賞', onDay(-21, '21:51:30'));
+    changeBalance(200, 'ドレスアップコンテスト 優勝', onDay(-26, '22:08:12'));
+    changeBalance(50, '街なかかくれんぼ 参加賞', onDay(-21, '21:51:30'));
     const delivered = apply(cars[4], onDay(-19, '18:36:13'));
     stock(delivered.id, 'CAR001', onDay(-18, '19:03:30'));
     claim(delivered.id, onDay(-18, '19:26:20'));
-    changeBalance(1500, 'ナイトレース 準優勝', onDay(-13, '23:46:29'));
-    changeBalance(1400, '街なかかくれんぼ 優勝', onDay(-7, '21:40:10'));
+    changeBalance(150, 'ナイトレース 準優勝', onDay(-13, '23:46:29'));
+    changeBalance(200, '街なかかくれんぼ 優勝', onDay(-7, '21:40:10'));
     const reserved = apply(cars[1], onDay(-3, '20:35:10'));
     apply(cars[2], onDay(-2, '21:13:19'));
     stock(reserved.id, 'CAR002', onDay(-1, '17:48:05'));
   }
 
-  const storeKey = 'bennysPointsPreview';
+  const storeKey = 'bennysEventPoints';
   function persist() {
     try { sessionStorage.setItem(storeKey, JSON.stringify({cars,requests,ledger,events,ids,balance})); } catch {}
   }

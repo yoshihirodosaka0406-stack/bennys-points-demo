@@ -23,7 +23,9 @@ button:hover:not(:disabled) { background: #393a41 }
 button:disabled { opacity: .47; cursor: default }
 button.primary { color: #09231c; background: var(--accent) }
 button.primary:hover:not(:disabled) { background: #afffe5 }
-button.primary:disabled { color: #bad0d6; background: #27353e; opacity: 1 }
+button.apply { color: #c5deff; border-color: #536d92; background:#243753 }
+button.apply:hover:not(:disabled) { background:#355780; color:white }
+button.primary:disabled, button.apply:disabled { color: #94959f; background:#282930; border-color:transparent; opacity:1 }
 button.danger { color: #ffb1ab; background: #41282b }
 button.danger:hover { background: #583235 }
 button.quiet { color: var(--sub); background: transparent }
@@ -101,6 +103,16 @@ tr:hover td { background:#222329 }
 .vehicles th:nth-child(2) { width:18%; text-align:right }
 .vehicles th:nth-child(3) { width:19%; text-align:center }
 .vehicles th:last-child { width:16%; text-align:center }
+.orders th:nth-child(2) { width:22% }
+.orders th:nth-child(3) { width:18%; text-align:right }
+.orders th:last-child { width:18%; text-align:center }
+.orders.queue th:nth-child(2) { width:17% }
+.orders.queue th:nth-child(3) { width:14%; text-align:left }
+.orders.queue th:nth-child(4) { width:13%; text-align:right }
+.orders.queue th:nth-child(5), .orders.queue th:last-child { width:12%; text-align:center }
+.orders time { color:#d1d2da; white-space:nowrap }
+.orders.queue .photo { width:96px }
+.orders.queue .name { font-size:1rem }
 .vehicle>div,.edit-image { display:flex; align-items:center; gap:.85rem }
 .vehicle>div { min-width:0 }
 .flex { flex:1; min-width:0 }
@@ -109,8 +121,9 @@ tr:hover td { background:#222329 }
 .name { font-size:1.12rem; font-weight:650 }
 .num { font-weight:620; font-size:1.12rem; white-space:nowrap }
 .num span { font-size:.84em; font-weight:500; color:var(--sub) }
-.status { color:#c4c4cd; font-size:.95rem; white-space:nowrap; font-weight:500 }
-.status.ready { color:#8cccb5 }
+.status { display:inline-flex; align-items:center; gap:.5em; color:#b5b7c0; font-size:.95rem; white-space:nowrap; font-weight:550 }
+.status::before { content:''; width:.52em; height:.52em; border-radius:50%; background:currentColor }
+.status.ready { color:#70e3b1 }
 .status.pending { color:#efbb73 }
 .act button { width:min(100%,6.7rem); min-width:4.5rem; font-size:.98rem; padding:.56em .5em }
 .photo { position:relative; flex:none; width:118px; aspect-ratio:16/9; background:#303037; overflow:hidden; padding:0; border:0; border-radius:5px }
@@ -134,8 +147,11 @@ dialog.zoom { width:830px; padding:1rem }
 .zoom .bar { justify-content:space-between; margin-bottom:.8rem }
 .zoom .photo { width:100%; max-height:495px; background:#101115 }
 .zoom .photo img { object-fit:contain }
-.event { padding: 1.4rem; background: var(--surface); border-radius: 9px; margin-bottom: 1rem }
-.event .bar { justify-content: space-between; flex-wrap: wrap; margin-bottom: .35rem }
+.event { display:flex; align-items:flex-start; gap:1.35rem; padding:1.22rem; background:#202126; border:1px solid var(--line); border-radius:9px; margin-bottom:1rem }
+.event h3 { margin-top:.38rem; font-size:1.25rem }
+.event .photo { width:16.5rem }
+.event .photo img, .edit-image img { object-fit:contain }
+.event time { font-size:.96rem }
 .event p, .reason { white-space: pre-wrap; overflow-wrap: anywhere }
 .event time { color:var(--gold);font-weight: 600; letter-spacing: .03em }
 .empty { padding: 3.5rem 1.2rem; border: 1px dashed #40505b; text-align: center; border-radius: 10px; color: var(--sub) }
@@ -152,6 +168,12 @@ dialog { padding: 1.75rem; width: 36rem; background: var(--bg); color: var(--tex
 dialog::backdrop { background-color: #01070bbc }
 dialog .actions { margin-top: .45rem }
 dialog .actions button { font-size: 1rem }
+dialog .actions button[type=submit] { min-width:6rem }
+dialog .actions button[data-act^="delete-"] { margin-right:auto }
+.car-summary { display:grid; gap:.75rem }
+.car-summary .photo { width:100%; background:#111215 }
+.car-summary .photo img { object-fit:contain }
+.car-summary h3 { font-size:1.35rem; line-height:1.2 }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: .8rem 1.4rem; margin: 0; padding: 1rem; background: var(--surface); border-radius: 6px }
 dt { color: var(--sub) }
 dd { margin: 0; text-align: right; white-space: pre-wrap }
