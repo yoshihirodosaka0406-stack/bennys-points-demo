@@ -15,18 +15,13 @@ body {
   padding: 0 .75rem;
   color: #d0d0d7;
 }
-#preview-controls button {
+#reset, #reset-confirm button {
   font-size: 13px;
   font-weight: 500;
   padding: .47em 1em;
   border-radius: 6px;
 }
-#preview-controls #mode {
-  border-color: #43444b;
-  background: #232429;
-}
-#preview-controls #mode:hover { background: #33343a }
-#preview-controls.confirming > button { display:none }
+#preview-controls.confirming > :not(#reset-confirm) { display:none }
 #reset { background:transparent; border:1px solid #35363c }
 #reset:hover { background:#28292f }
 #reset-confirm { flex-wrap:wrap }

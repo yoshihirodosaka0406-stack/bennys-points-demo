@@ -248,6 +248,8 @@
   } catch { seed(); }
   window.bennyDemo = {
     citizenId: citizen.citizenid,
+    get view() { return location.hash === '#staff' ? 'staff' : 'citizen'; },
+    set view(name) { history.replaceState(null, '', '#' + name); },
     get availableHeight() { return Math.max(1, window.innerHeight - controls.offsetHeight - 38); },
     async rpc(payload) {
       try { const result = process(payload); persist(); return { ok:true, data:JSON.parse(JSON.stringify(result)) }; }

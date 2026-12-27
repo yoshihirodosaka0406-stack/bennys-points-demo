@@ -26,7 +26,6 @@ const menus = {
 const tabIcon = { queue:'requests', catalog:'cars', schedule:'events', logs:'history' };
 let home, section, tab, page, cursors, session = 0, busy = false, toastTimer;
 let confirmAction;
-const activeStaff = () => section === 'staff' && home.staff;
 // 端末内の配置を固定したまま、ゲーム画面に収まる倍率を求める。
 function fitTablet() {
   if (document.body.hidden || tablet.hidden) return;
@@ -128,18 +127,18 @@ function navigate(target, stack = []) {
     run(action, payload, show);
   } else show(null);
 }
-function switchMode() {
-  const next = activeStaff() ? 'citizen' : 'staff';
-  if (next === 'staff') {
-    run('queue', {}, data => {
-      section = 'staff'; tab = 'queue'; cursors = []; page = data;
-      render();
-    });
-  } else {
-    run('home', {}, data => {
-      section = 'citizen'; tab = 'cars'; setHome(data);
-    });
-  }
+function selectSection(next) {
+  if (!home?.staff || !Object.hasOwn(menus, next) || next === section) return;
+  const staff = next === 'staff';
+  run(staff ? 'queue' : 'home', {}, data => {
+    section = next;
+    tab = staff ? 'queue' : 'cars';
+    cursors = [];
+    page = staff ? data : null;
+    if (staff) render();
+    else setHome(data);
+    if (demo) demo.view = next;
+  });
 }
 
 const btn = (act, name, id = '', style = '', disabled = false) =>
@@ -256,7 +255,9 @@ function render() {
   $('#balance').textContent = money(home.balance);
   $('#balance').classList.toggle('long',home.balance >= 1000000);
   $('#mode').hidden = !home.staff;
-  $('#mode').textContent = activeStaff() ? '市民画面に戻る' : 'スタッフ管理';
+  for (const choice of document.querySelectorAll('#mode button')) {
+    choice.setAttribute('aria-pressed', String(choice.dataset.id === section));
+  }
   $('nav').innerHTML = Object.entries(menus[section]).map(([id,label]) => {
     const count = id === 'requests' && home.requests.length;
     return `<button data-act="tab" data-id="${id}" ${id === tab ? 'aria-current="page"' : ''}>
@@ -379,7 +380,7 @@ document.addEventListener('click', event => {
       dialog.showModal();
       break;
     }
-    case 'mode': switchMode(); break;
+    case 'mode': selectSection(id); break;
     case 'tab': navigate(id); break;
     case 'next': navigate(tab, [...cursors,page.next]); break;
     case 'prev': navigate(tab, cursors.slice(0,-1)); break;
@@ -411,10 +412,18 @@ window.addEventListener('message', ({data}) => {
   cursors = [];
   setBusy(false);
   setHome(data.data);
+  if (demo) selectSection(demo.view);
   document.body.hidden = false;
   fitTablet();
   main.focus();
 });
 
 
-if (demo) demo.open();
+if (demo) {
+  window.addEventListener('hashchange', () => {
+    if (!home || busy) return;
+    dialog.close();
+    selectSection(demo.view);
+  });
+  demo.open();
+}

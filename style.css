@@ -38,7 +38,30 @@ header { padding: .55rem 1.7rem; background: var(--panel); border-bottom: 1px so
 .brand svg { width: 1.4em; fill: #ff624f }
 header strong { font-size: .93rem; border-left: 1px solid var(--line); margin-left: .68rem; padding-left: 1.36rem; color: #ccdae1 }
 .tools { margin-left: auto }
-#mode { color: var(--text); border-color:#46464d }
+#mode {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 2px;
+  background: #15161a;
+  border: 1px solid #42434b;
+  border-radius: 8px;
+}
+#mode button {
+  padding: .3em 1em;
+  min-width: 7em;
+  background: transparent;
+  color: #bec0ca;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+#mode button:hover { background: #27282f }
+#mode button[aria-pressed=true] {
+  background: #45464f;
+  color: white;
+  font-weight: 650;
+  cursor: default;
+}
 .layout { flex: 1; display: grid; grid-template-columns: 22% minmax(0,1fr); min-height: 0 }
 aside { display: flex; flex-direction: column; padding: 1rem 1.05rem; gap: 1rem; background: var(--panel); overflow: auto }
 .card { position:relative; color:#fff6ef; padding:1rem; background:#822f30; border:1px solid #b4514c; border-radius:10px; isolation:isolate; overflow:hidden; flex:none }

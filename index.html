@@ -17,7 +17,10 @@
       </div>
       <strong>ベニーズ自動車販売</strong>
       <div class="tools">
-        <button id="mode" data-act="mode" hidden>スタッフ管理</button>
+        <div id="mode" role="group" aria-label="利用者区分" hidden>
+          <button type="button" data-act="mode" data-id="citizen">市民用</button>
+          <button type="button" data-act="mode" data-id="staff">スタッフ用</button>
+        </div>
         <button data-act="reload" class="icon" aria-label="最新の情報に更新" title="更新"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6M21 10a9 9 0 1 0-1.7 7"/></svg></button>
         <button data-act="close" class="icon" aria-label="閉じる" title="閉じる（Esc）"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
       </div>
