@@ -1,5 +1,4 @@
 body {
-  --tablet-height: min(calc(100dvh - 72px), 910px);
   row-gap: 12px;
   background: #0c0d10;
 }
@@ -11,7 +10,7 @@ body {
   font-size: 13px;
 }
 #preview-controls {
-  width: var(--tablet-width);
+  justify-self: end;
   min-height: 34px;
   padding: 0 .75rem;
   color: #d0d0d7;
@@ -30,13 +29,4 @@ body {
 #preview-controls.confirming > button { display:none }
 #reset { background:transparent; border:1px solid #35363c }
 #reset:hover { background:#28292f }
-@media(max-width:680px) {
-  body { --tablet-height: calc(100dvh - 58px); row-gap: 7px }
-  #preview-controls, #reset-confirm { gap:5px; font-size:12px }
-  #preview-controls { padding:0 .3rem }
-  #preview-controls button { font-size:12px; padding:.55em .7em }
-}
-@media(max-width:350px) {
-  #preview-controls, #reset-confirm { font-size:11px }
-  #preview-controls button { padding-inline:.4em }
-}
+#reset-confirm { flex-wrap:wrap }

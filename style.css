@@ -8,15 +8,13 @@
   --accent: #5ed8a0; --gold:#e4ba88;
   --text: #f6f5f3;
   --sub: #b3b4bc;
-  font: clamp(14px, .98vw, 16px)/1.5 "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+  font: 14px/1.5 "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 [hidden] { display: none !important }
 body {
-  --tablet-width: min(95vw, 1400px);
-  --tablet-height: min(93dvh, 910px);
-  margin: 0; display: grid; place-items: center; align-content: center;
+  margin: 0; display: grid; place-items: center; place-content: center;
   height: 100vh; height: 100dvh; background: #01060959;
 }
 button, input, textarea, select { color: inherit; font: inherit; background: var(--surface); border: 1px solid transparent; border-radius: 7px }
@@ -32,31 +30,31 @@ button.quiet { color: var(--sub); background: transparent }
 button.icon { display: grid; place-items: center; width: 2.66rem; height: 2.66rem; padding: 0; color: #c4d2da }
 button svg { width: 1.32em; height: 1.32em; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
-#tablet { position: relative; width: var(--tablet-width); height: var(--tablet-height); border-radius: 25px; border: 9px solid #080a0c; background: var(--bg); overflow: hidden; box-shadow: 0 0 0 1px #687176, 0 22px 70px #0008; display: flex; flex-direction: column }
+#tablet { position: relative; width: 1298px; height: 696px; border-radius: 25px; border: 9px solid #080a0c; background: var(--bg); overflow: hidden; box-shadow: 0 0 0 1px #687176, 0 22px 70px #0008; display: flex; flex-direction: column }
 #tablet[aria-busy=true] { cursor: progress }
 header, .brand, .tools, nav button, .heading, .bar, .actions, .inline, .row { display: flex; align-items: center; gap: .68rem }
-header { padding: .66rem 1.7rem; background: var(--panel); border-bottom: 1px solid var(--line); flex: none }
+header { padding: .55rem 1.7rem; background: var(--panel); border-bottom: 1px solid var(--line); flex: none }
 .brand { font: italic 900 1.55rem "Arial Black", Arial, sans-serif; letter-spacing: -.06em; gap: .35em }
 .brand svg { width: 1.4em; fill: #ff624f }
 header strong { font-size: .93rem; border-left: 1px solid var(--line); margin-left: .68rem; padding-left: 1.36rem; color: #ccdae1 }
 .tools { margin-left: auto }
 #mode { color: var(--text); border-color:#46464d }
-.layout { flex: 1; display: grid; grid-template-columns: clamp(204px, 22%, 286px) minmax(0,1fr); min-height: 0 }
-aside { display: flex; flex-direction: column; padding: 1.05rem; gap: 1rem; background: var(--panel); overflow: auto }
-.card { position:relative; color:#fff6ef; padding:1.4rem 1.3rem; background:#822f30; border:1px solid #b4514c; border-radius:10px; isolation:isolate; overflow:hidden; flex:none }
+.layout { flex: 1; display: grid; grid-template-columns: 22% minmax(0,1fr); min-height: 0 }
+aside { display: flex; flex-direction: column; padding: 1rem 1.05rem; gap: 1rem; background: var(--panel); overflow: auto }
+.card { position:relative; color:#fff6ef; padding:1rem; background:#822f30; border:1px solid #b4514c; border-radius:10px; isolation:isolate; overflow:hidden; flex:none }
 .card::before,.card::after { position:absolute; content:""; width:18%; top:-15%; height:136%; transform:skew(-25deg); background:#b24741; right:4%; z-index:-1 }
 .card::after { right:-8%; width:9%;background:#cf594c }
 .balance-title { font-weight:600; font-size:.94rem }
 .points { margin:.4rem 0 0; font-weight:600; font-size:1.2rem; line-height:1.2; overflow-wrap:anywhere }
-.points b { font-size:2.45rem; letter-spacing:-.03em }
+.points b { font-size:2rem; letter-spacing:-.03em }
 .points b.long { font-size:1.6rem }
 nav { display:grid; gap:.36rem }
 nav button { background:transparent; width:100%; gap:.84rem; padding:.97rem 1rem; color:#c3c4cc; font-weight:500; text-align:left }
 nav button[aria-current=page] { color:#fff; background:#303137; box-shadow:inset 3px 0 #ed7965; border-radius:4px; font-weight:650 }
 nav button[aria-current=page] svg { color:#ff9383 }
 .count { margin-left:auto; border-radius:4px; min-width:1.62rem; padding:.1rem .4rem; text-align:center; color:#ebebeb; background:#44444d; font-size:.84rem }
-.short-label {display:none}
-main { min-width: 0; overflow: auto; padding: 1.35rem 1.5rem; outline: none !important }
+
+main { min-width: 0; overflow: auto; padding: 1rem 1.38rem; outline: none !important }
 .heading { flex-wrap: wrap; justify-content: space-between; margin-bottom: 1rem }
 h1, h2, h3, p { margin: 0; overflow-wrap: anywhere }
 h1 { font-size: 1.6rem; letter-spacing: .015em; font-weight: 670 }
@@ -73,14 +71,14 @@ time span { white-space:nowrap }
 .notice { padding: .7rem 1rem; border-left: 3px solid #eab771; background: #392e21; color: #ffe2b9; font-size: .95rem; margin: 1rem 0 }
 .list { border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#1d1e23 }
 table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; font-size:1rem }
-th,td { padding:.82rem 1.1rem; overflow-wrap:anywhere }
-th { background:#25262c; font-size:.88rem; font-weight:550; color:var(--sub) }
+th,td { padding:.5rem .85rem; overflow-wrap:anywhere }
+th { padding-block:.65rem; background:#25262c; font-size:.88rem; font-weight:550; color:var(--sub) }
 td { border-top:1px solid var(--line) }
 tr:hover td { background:#222329 }
 .vehicles th:nth-child(2) { width:18%; text-align:right }
 .vehicles th:nth-child(3) { width:19%; text-align:center }
 .vehicles th:last-child { width:16%; text-align:center }
-.vehicle>div,.edit-image { display:flex; align-items:center; gap:1.25rem }
+.vehicle>div,.edit-image { display:flex; align-items:center; gap:.85rem }
 .vehicle>div { min-width:0 }
 .flex { flex:1; min-width:0 }
 .right { text-align:right }
@@ -92,7 +90,7 @@ tr:hover td { background:#222329 }
 .status.ready { color:#8cccb5 }
 .status.pending { color:#efbb73 }
 .act button { width:min(100%,6.7rem); min-width:4.5rem; font-size:.98rem; padding:.56em .5em }
-.photo { position:relative; flex:none; width:clamp(100px,min(10.5vw,15.4dvh),160px); aspect-ratio:16/9; background:#303037; overflow:hidden; padding:0; border:0; border-radius:5px }
+.photo { position:relative; flex:none; width:118px; aspect-ratio:16/9; background:#303037; overflow:hidden; padding:0; border:0; border-radius:5px }
 .photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .2s }
 button.photo:not(:disabled) { cursor:zoom-in }
 button.photo:not(:disabled):hover img { transform:scale(1.06) }
@@ -101,7 +99,7 @@ button.photo:not(:disabled):hover img { transform:scale(1.06) }
 .history th:first-child { width:12rem }
 .history.full th:nth-child(2) { width:21% }
 .history th:last-child { width:9rem; text-align:right }
-.history td { padding-block:1.14rem }
+.history td { padding-block:1rem }
 .history time { color:#c6c7cf; font-size:.93rem }
 .history small { padding:0; margin:0 }
 .actions { justify-content:flex-end; flex-wrap:wrap }
@@ -109,9 +107,9 @@ button.photo:not(:disabled):hover img { transform:scale(1.06) }
 .edit-image .photo { width:9.5rem }
 button.image-delete { color:#ffa697; background:transparent; padding:0; margin:.55rem 0 0; font-size:.9rem }
 .fields { display:grid; grid-template-columns:1.4fr 1fr; gap:1rem }
-dialog.zoom { width:min(85vw,830px); padding:1rem }
+dialog.zoom { width:830px; padding:1rem }
 .zoom .bar { justify-content:space-between; margin-bottom:.8rem }
-.zoom .photo { width:100%; max-height:67vh; background:#101115 }
+.zoom .photo { width:100%; max-height:495px; background:#101115 }
 .zoom .photo img { object-fit:contain }
 .event { padding: 1.4rem; background: var(--surface); border-radius: 9px; margin-bottom: 1rem }
 .event .bar { justify-content: space-between; flex-wrap: wrap; margin-bottom: .35rem }
@@ -124,10 +122,10 @@ form { display: grid; gap: 1.15rem; min-width: 0 }
 input, textarea, select { display: block; width: 100%; min-width: 0; padding: .72rem .9rem; background: #14151a; border-color: #44454d; margin-top: .38rem; color: var(--text) }
 input::placeholder, textarea::placeholder { color: #8599a6 }
 input[type=number] { appearance: textfield }
-textarea { min-height: 6rem; resize: vertical; max-height: 24vh }
+textarea { min-height: 6rem; resize: vertical; max-height: 185px }
 label { font-size: .98rem; color: #cad9df; min-width: 0 }
 .inline { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem }
-dialog { padding: 1.75rem; width: min(36rem, 85vw); background: var(--bg); color: var(--text); border: 1px solid #46474e; border-radius: 15px; box-shadow: 0 18px 65px #0009; overflow-wrap: anywhere; max-height: 86vh }
+dialog { padding: 1.75rem; width: 36rem; background: var(--bg); color: var(--text); border: 1px solid #46474e; border-radius: 15px; box-shadow: 0 18px 65px #0009; overflow-wrap: anywhere; max-height: 630px }
 dialog::backdrop { background-color: #01070bbc }
 dialog .actions { margin-top: .45rem }
 dialog .actions button { font-size: 1rem }
@@ -140,82 +138,3 @@ dd { margin: 0; text-align: right; white-space: pre-wrap }
 #modal-error:empty { display: none }
 ::-webkit-scrollbar { width: 7px }
 ::-webkit-scrollbar-thumb { background: #3a4c55; border-radius: 8px }
-
-@media (max-height:820px),(max-width:1100px) {
-  main { padding:1rem 1.38rem }
-  header { padding-block:.55rem }
-  aside { gap:1rem; padding-top:1rem }
-  .card { padding:1rem }
-  .points b { font-size:2rem }
-  .heading { margin-bottom:1rem }
-  th { padding:.65rem .85rem }
-  td { padding:.5rem .85rem }
-  .vehicle>div {gap:.85rem}
-}
-@media (max-width:985px) {
-  .layout { display:flex;flex-direction:column }
-  header { padding-inline:1rem }
-  header strong { display:none }
-  aside { display:grid;grid-template-columns:minmax(0,1fr);gap:0;flex:none;padding:.75rem 1rem 0 }
-  .card { border:0;border-left:3px solid #ff7461;border-radius:0;display:flex;align-items:baseline;gap:.65rem;background:transparent; padding:0 .7rem }
-  .card::before,.card::after { display:none }
-  .points { margin:0;font-size:.87rem }
-  .points b,.points b.long { font-size:1.42rem }
-  nav { display:flex; width:100%;overflow-x:auto;padding-block:.55rem;gap:.28rem }
-  nav button { width:auto; padding:.66rem .85rem;flex:none;gap:.4rem }
-  nav button[aria-current=page] { box-shadow:inset 0 -2px #ef7463 }
-  nav svg { display:none }
-  main { padding:1rem;flex:1 }
-  .history.full th:nth-child(2) { width:17% }
-  .history th:first-child { width:10rem }
-  h1 { font-size:1.45rem }
-}
-@media (max-width:680px) {
-  body { --tablet-width:calc(100vw - 14px) }
-  #tablet { border-width:4px; border-radius:14px }
-  .brand { font-size:1.16rem }
-  .tools, header { gap:.38rem }
-  header { padding:.57rem .78rem }
-  aside { padding:.62rem .7rem 0 }
-  .tools button { font-size:.89rem;padding:.58rem .55rem }
-  button.icon { width:2.2rem; height:2.2rem }
-  .full-label {display:none}
-  .short-label {display:inline}
-  nav {justify-content:space-between; gap:.12rem}
-  nav button { flex:1; justify-content:center; font-size:clamp(11px,3.1vw,14px); padding:.65rem .21rem }
-  nav .count {margin:0;min-width:1em;font-size:.78em;padding:.12rem .3rem}
-  .balance-title { font-size:.85rem }
-  main { padding:.95rem .65rem }
-  .heading { padding:0 .25rem;margin-bottom:.8rem }
-  h1 { font-size:1.28rem }
-  th,td { padding:.72rem .33rem; font-size:.85rem }
-  .vehicles th:first-child, .vehicles td:first-child { padding-left:.55rem }
-  .vehicles th:nth-child(2) { width:22% }
-  .vehicles th:nth-child(3) { width:21% }
-  .vehicles th:last-child { width:19% }
-  .vehicle>div { flex-direction:column;align-items:flex-start;gap:.32rem }
-  .vehicle .photo { width:100%;max-width:145px }
-  .name,.num { font-size:.93rem }
-  .act button { width:100%; min-width:0; padding:.62rem .22rem; font-size:.9rem }
-  .num { white-space:normal }
-  .vehicle small, .status, table small, table th { font-size:.76rem }
-  .history time { font-size:.74rem }
-  .history th:first-child { width:5.75rem }
-  .history th:last-child { width:5.2rem }
-  .history td { padding-block:.76rem }
-  .history td.num { font-size:.81rem }
-  .form, .event { padding:1rem }
-  .inline { grid-template-columns:1fr 1.5fr }
-  #toast { width:91% }
-  dialog { width:94vw; padding:1.12rem; max-height:92dvh }
-  .edit-image .photo { width:6rem }
-  .edit-image { gap:.72rem }
-  .fields { grid-template-columns:1fr 1fr }
-  dl { font-size:.93rem;gap:.7rem }
-  .actions {gap:.35rem}
-  .actions button {padding:.65em .9em}
-}
-@media (max-width:390px) {
-  .tools #mode { font-size:.78rem }
-  .history.full th:nth-child(2) { width:16% }
-}

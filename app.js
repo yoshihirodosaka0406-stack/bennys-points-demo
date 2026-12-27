@@ -27,6 +27,14 @@ const tabIcon = { queue:'requests', catalog:'cars', schedule:'events', logs:'his
 let home, section, tab, page, cursors, session = 0, busy = false, toastTimer;
 let confirmAction;
 const activeStaff = () => section === 'staff' && home.staff;
+// 端末内の配置を固定したまま、ゲーム画面に収まる倍率を求める。
+function fitTablet() {
+  if (document.body.hidden || tablet.hidden) return;
+  const height = demo ? demo.availableHeight : window.innerHeight * 0.93;
+  tablet.style.zoom = Math.min(window.innerWidth * 0.95 / tablet.offsetWidth, height / tablet.offsetHeight);
+}
+window.addEventListener('resize', fitTablet);
+
 function setBusy(value) {
   busy = value;
   tablet.setAttribute('aria-busy', String(value));
@@ -249,12 +257,11 @@ function render() {
   $('#balance').classList.toggle('long',home.balance >= 1000000);
   $('#mode').hidden = !home.staff;
   $('#mode').textContent = activeStaff() ? '市民画面に戻る' : 'スタッフ管理';
-  const labels = {cars:'車両交換',requests:'申請・受取',history:'履歴',events:'イベント',queue:'申請',adjust:'ポイント',catalog:'車両',schedule:'イベント',logs:'履歴'};
   $('nav').innerHTML = Object.entries(menus[section]).map(([id,label]) => {
     const count = id === 'requests' && home.requests.length;
     return `<button data-act="tab" data-id="${id}" ${id === tab ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[tabIcon[id] || id]}"/></svg>
-      <span class="full-label">${label}</span><span class="short-label">${labels[id]}</span>${count ? `<span class="count">${count}</span>` : ''}
+      <span>${label}</span>${count ? `<span class="count">${count}</span>` : ''}
     </button>`;
   }).join('');
   main.innerHTML = ({
@@ -405,6 +412,7 @@ window.addEventListener('message', ({data}) => {
   setBusy(false);
   setHome(data.data);
   document.body.hidden = false;
+  fitTablet();
   main.focus();
 });
 

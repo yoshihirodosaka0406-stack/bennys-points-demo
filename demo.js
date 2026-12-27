@@ -248,6 +248,7 @@
   } catch { seed(); }
   window.bennyDemo = {
     citizenId: citizen.citizenid,
+    get availableHeight() { return Math.max(1, window.innerHeight - controls.offsetHeight - 38); },
     async rpc(payload) {
       try { const result = process(payload); persist(); return { ok:true, data:JSON.parse(JSON.stringify(result)) }; }
       catch (err) { return { ok: false, error: err.message }; }
